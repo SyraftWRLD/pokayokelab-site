@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homelab Architecture · Poka-Yoke Lab</title>
+<meta name="description" content="How I designed my home lab network and local AI setup: segmented, isolated from the household network, and built offline first.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Poka-Yoke Lab home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="7" width="26" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <path d="M3 13 h7 v6 h-7" fill="var(--accent)"/>
+        <circle cx="20" cy="16" r="3.2" fill="currentColor"/>
+      </svg>
+      <span>Poka-Yoke Lab</span>
+    </a>
+    <nav>
+      <ul>
+        <li><a href="#threats">Threat model</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#components">Components</a></li>
+        <li><a href="#build">How I build</a></li>
+        <li><a href="#status">Built vs. planned</a></li>
+        <li><a href="#roadmap">Roadmap</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- INTRO -->
+  <div class="cs-hero">
+    <div class="wrap">
+      <a class="back" href="index.html#projects">← All projects</a>
+      <div class="eyebrow mono" style="margin-top:22px">Poka-Yoke Lab · Infrastructure</div>
+      <h1 style="font-size:clamp(32px,5vw,52px)">Homelab architecture</h1>
+      <p class="lede">My home lab runs local AI models and gives me a safe place to test AI agents. It sits on a shared household network, so I built it as a walled-off section of that network: the lab can fail, misbehave or be switched off without touching anyone else's internet.</p>
+      <div class="facts">
+        <span class="chip">Segmented by role</span>
+        <span class="chip">Own router as the isolation gate</span>
+        <span class="chip">Local models, nothing leaves the building</span>
+        <span class="chip">Offline-first builds</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- THREAT MODEL -->
+  <section id="threats">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">01</span><h2>Threat model</h2></div>
+      <div class="prose">
+        <p>I designed the lab around three rules.</p>
+        <h3>Nothing gets in from outside</h3>
+        <p>No service in the lab accepts connections from the internet, and nothing critical depends on an outside service that someone could jam or take down. If I want to reach the lab remotely, that path has to be one I build and control.</p>
+        <h3>A misbehaving agent can't reach my credentials</h3>
+        <p>I assume an AI agent will eventually do something I didn't intend, whether through a bug, a bad instruction or text crafted to manipulate it. So agents run where they physically can't reach the machines that hold my private credentials or the controls for the lab itself.</p>
+        <h3>The household never depends on the lab</h3>
+        <p>The household's internet has to keep working with the lab completely powered off. If something in the lab fails, only the lab goes dark.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">02</span><h2>Architecture</h2></div>
+      <div class="arch-fig scroll" role="img" aria-label="Diagram: the internet connects to the household router. The household router serves household devices and connects to the lab router, which acts as the isolation gate. Behind the lab router a managed switch carries four segments: management, lab, build and personal.">
+        <svg viewBox="0 0 760 450" aria-hidden="true">
+          <!-- connectors -->
+          <line class="ln" x1="380" y1="56" x2="380" y2="96"/>
+          <line class="ln dash" x1="280" y1="118" x2="220" y2="118"/>
+          <line class="ln" x1="380" y1="140" x2="380" y2="186"/>
+          <line class="ln" x1="380" y1="234" x2="380" y2="268"/>
+          <line class="ln" x1="380" y1="308" x2="380" y2="330"/>
+          <line class="ln" x1="95" y1="330" x2="665" y2="330"/>
+          <line class="ln" x1="95" y1="330" x2="95" y2="350"/>
+          <line class="ln" x1="285" y1="330" x2="285" y2="350"/>
+          <line class="ln" x1="475" y1="330" x2="475" y2="350"/>
+          <line class="ln" x1="665" y1="330" x2="665" y2="350"/>
+
+          <!-- internet + household -->
+          <rect class="bx" x="300" y="16" width="160" height="40" rx="4"/>
+          <text class="t" x="380" y="41" text-anchor="middle">Internet</text>
+          <rect class="bx" x="280" y="96" width="200" height="44" rx="4"/>
+          <text class="t" x="380" y="123" text-anchor="middle">Household router</text>
+          <rect class="bx soft" x="20" y="96" width="200" height="44" rx="4"/>
+          <text class="t" x="120" y="123" text-anchor="middle">Household devices</text>
+          <text class="s" x="120" y="160" text-anchor="middle">Keep working with the lab off</text>
+
+          <!-- lab gate -->
+          <rect class="bx gate" x="250" y="186" width="260" height="48" rx="4"/>
+          <text class="t" x="380" y="208" text-anchor="middle">Lab router (OpenWrt)</text>
+          <text class="s" x="380" y="225" text-anchor="middle">The isolation gate</text>
+          <text class="s" x="530" y="214">Everything below is the lab</text>
+
+          <rect class="bx" x="270" y="268" width="220" height="40" rx="4"/>
+          <text class="t" x="380" y="293" text-anchor="middle">Managed switch (802.1Q)</text>
+
+          <!-- segments -->
+          <rect class="bx seg" x="10" y="350" width="170" height="86" rx="4"/>
+          <text class="t" x="95" y="376" text-anchor="middle">Management</text>
+          <text class="s" x="95" y="398" text-anchor="middle">Admin access</text>
+          <text class="s" x="95" y="416" text-anchor="middle">One control machine only</text>
+
+          <rect class="bx seg" x="200" y="350" width="170" height="86" rx="4"/>
+          <text class="t" x="285" y="376" text-anchor="middle">Lab</text>
+          <text class="s" x="285" y="398" text-anchor="middle">GPU inference · NAS</text>
+          <text class="s" x="285" y="416" text-anchor="middle">Orchestration server</text>
+
+          <rect class="bx seg gate" x="390" y="350" width="170" height="86" rx="4"/>
+          <text class="t" x="475" y="376" text-anchor="middle">Build</text>
+          <text class="s" x="475" y="398" text-anchor="middle">Isolated agent VM</text>
+          <text class="s" x="475" y="416" text-anchor="middle">Outbound: HTTPS + model server</text>
+
+          <rect class="bx seg" x="580" y="350" width="170" height="86" rx="4"/>
+          <text class="t" x="665" y="376" text-anchor="middle">Personal</text>
+          <text class="s" x="665" y="398" text-anchor="middle">Personal devices</text>
+          <text class="s" x="665" y="416" text-anchor="middle">Kept apart from lab work</text>
+        </svg>
+      </div>
+      <div class="prose" style="margin-top:28px">
+        <p>The lab hangs off the household router like any other device, and sits behind a router of its own. That second router is the isolation gate. It decides what can cross between the lab and the household, and between the segments inside the lab. If I unplug it, the household network doesn't notice.</p>
+        <p>Behind the gate, a managed switch splits the lab into segments by role. <strong>Management</strong> is where the admin interfaces live, and only one control machine can reach it. <strong>Lab</strong> holds the GPU inference machine, the NAS and the orchestration server. <strong>Build</strong> is a single isolated VM where an AI agent works on its own. Outbound, it can make HTTPS connections and reach the local model server. The router and the household network are blocked. <strong>Personal</strong> keeps my everyday devices apart from lab work.</p>
+        <p>Segmenting by role means a mistake in one place stays in one place. An agent in Build that goes wrong can't see the admin interfaces or the machines that hold my credentials.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPONENTS -->
+  <section id="components">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">03</span><h2>Components by role</h2></div>
+      <div class="prose">
+        <ul class="comp">
+          <li><strong>Lab gate:</strong> a router running OpenWrt. It routes and filters between the household network and each lab segment.</li>
+          <li><strong>Segment carrier:</strong> a managed 802.1Q switch that carries the segments over shared cabling, so the machines in different segments stay separate on one physical switch.</li>
+          <li><strong>VM host:</strong> a Proxmox server that runs isolated VMs, including the agent VM in Build. Snapshots give me a clean state to roll back to after every experiment.</li>
+          <li><strong>GPU inference machine:</strong> built from used parts for about $800. It serves local models over an OpenAI-compatible API to other machines in the lab, so tools written for a cloud API can point at it instead.</li>
+          <li><strong>NAS:</strong> a RAID 1 pool for data that needs redundancy, and a separate SSD pool for fast storage.</li>
+          <li><strong>Lab laptop:</strong> a dedicated machine signed into lab-only accounts. My main credentials never live on it, so a problem in the lab can't reach them.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW I BUILD -->
+  <section id="build">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">04</span><h2>How I build</h2></div>
+      <div class="prose">
+        <p>I build offline first. I install each machine from USB and harden it before it touches the network: firewall on, user accounts set up, SSH limited to keys, and two-factor on admin accounts. The Fedora workstation also gets full-disk encryption.</p>
+        <p>Only then does the machine connect, and updates run the moment it does. A machine is never online in its default, unhardened state, not even briefly.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON -->
+  <section id="lesson">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">05</span><h2>Lesson learned</h2></div>
+      <div class="prose">
+        <p>While setting up the switch, I tagged the management VLAN on the trunk port and on my admin port. That locked me out of the switch, and the only way back in was a factory reset.</p>
+        <p>The management VLAN now stays untagged on the trunk and admin ports.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUILT VS PLANNED -->
+  <section id="status">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">06</span><h2>Built vs. planned</h2></div>
+      <div class="projects">
+        <article class="card">
+          <div class="card-top"><span class="id">Built</span><span class="status done">Running</span></div>
+          <ul>
+            <li>Segmented managed switch</li>
+            <li>OpenWrt lab gate</li>
+            <li>Proxmox VM host</li>
+            <li>GPU inference machine</li>
+            <li>NAS</li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="id">Planned</span><span class="status wip">Next</span></div>
+          <ul>
+            <li>A dedicated OPNsense firewall at the lab edge</li>
+            <li>Suricata intrusion detection</li>
+            <li>DNS and flow logging, then narrowing the agent VM's outbound HTTPS to a named-domain allowlist</li>
+            <li>Statistical-process-control baselines of how agents behave on the network, drawn from my industrial engineering background: learn what normal looks like, then flag when an agent drifts outside it</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="roadmap">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">07</span><h2>Next: agent operations with Hermes</h2></div>
+      <p class="intro">The next phase puts an AI agent to work on the lab itself. It's planned, not built: it starts after my December finals, once the operator interfaces for Hermes are in place.</p>
+
+      <div class="roadmap">
+        <article class="card">
+          <div class="card-top"><span class="id">In place today</span><span class="status done">Staged</span></div>
+          <h3>A contained starting point</h3>
+          <ul>
+            <li>Hermes Agent, Nous Research's open-source agent framework, is staged inside an isolated agent VM on the lab's hypervisor</li>
+            <li>It talks to a locally served model first</li>
+            <li>Paid model APIs come in only with spend caps, and only after the agent proves stable</li>
+            <li>Before it may move to any machine that holds real credentials, it has to pass a defined promotion gate</li>
+            <li>A separate oversight role watches agents for loops and runaway behavior</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><span class="id">Planned</span><span class="status wip">After finals</span></div>
+          <h3>A two-lane message bus</h3>
+          <ul>
+            <li><strong>Dispatch lane:</strong> Claude plans the work and hands it off, and Hermes carries it out locally, which saves frontier-model tokens for the reasoning that needs them</li>
+            <li><strong>Direct lane:</strong> I can address Hermes myself for small corrections and maintenance, without going through the planner</li>
+            <li>Operator interfaces for Hermes come first; the agent doesn't take on lab work until they exist</li>
+            <li>Lab duties move to Hermes one at a time, each through the same promotion gate</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="prose" style="margin-top:24px">
+        <p>The rules match the rest of the lab. An agent earns more access by passing a gate, not by default. Cheap local compute does the routine work and paid models are kept for the hard parts, which is the local-versus-API trade-off the lab exists to measure. And a person can always reach in directly. Like any new project, it waits for a free slot on the lab's board before it starts.</p>
+      </div>
+      <p class="cta">Interested in the design, the promotion gate or collaborating on agent operations? Email <a href="mailto:hello@pokayokelab.org?subject=Hermes%20roadmap">hello@pokayokelab.org</a> for details or a walkthrough.</p>
+    </div>
+  </section>
+
+  <!-- WHERE IT'S USED -->
+  <section id="used">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">08</span><h2>Where it's used</h2></div>
+      <div class="prose">
+        <p>The same pattern is the deployment design behind Clinic Assistant, my hackathon project: a separate GPU machine serves local models, and nothing leaves the building. The lab is where I work that pattern out before I rely on it.</p>
+      </div>
+      <div class="contact-grid" style="margin-top:20px">
+        <a class="btn primary" href="clinic-assistant.html">Read the Clinic Assistant case study →</a>
+        <a class="btn" href="index.html#contact">Contact</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="mono">© <span id="yr">2026</span> Poka-Yoke Lab · College Station, TX</span>
+    <span><a href="index.html">Back to pokayokelab.org</a></span>
+  </div>
+</footer>
+
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>

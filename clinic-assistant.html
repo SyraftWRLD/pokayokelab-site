@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinic Assistant · Poka-Yoke Lab</title>
+<meta name="description" content="Clinic Assistant: a local gatekeeper between clinic staff and an AI model. My part of the team project Leash at the Tidal Byte 2026 hackathon (Nemotron track).">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Poka-Yoke Lab home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="7" width="26" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <path d="M3 13 h7 v6 h-7" fill="var(--accent)"/>
+        <circle cx="20" cy="16" r="3.2" fill="currentColor"/>
+      </svg>
+      <span>Poka-Yoke Lab</span>
+    </a>
+    <nav>
+      <ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#tested">Tested</a></li>
+        <li><a href="#role">My role</a></li>
+        <li><a href="#limits">Limits</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- TITLE + CREDIT -->
+  <div class="cs-hero">
+    <div class="wrap">
+      <a class="back" href="index.html#projects">← All projects</a>
+      <div class="eyebrow mono" style="margin-top:22px">Tidal Byte 2026 · November 21, 2026 · NVIDIA Nemotron track</div>
+      <h1 style="font-size:clamp(32px,5vw,52px)">Clinic Assistant</h1>
+      <p class="credit lede">Clinic Assistant is my part of the team project Leash (Tidal Byte 2026, Nemotron track). I designed its architecture and directed its build with AI coding tools.</p>
+      <div class="facts">
+        <span class="chip">One-day hackathon</span>
+        <span class="chip">All models run locally</span>
+        <span class="chip">No cloud calls</span>
+        <span class="chip">7 staff roles</span>
+        <span class="chip">9 → 110 automated tests</span>
+        <span class="chip">Synthetic patients only</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEM + PITCH -->
+  <section id="problem">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">01</span><h2>The problem</h2></div>
+      <p class="mission-quote">A local gatekeeper between clinic staff and an AI model.</p>
+      <div class="prose">
+        <p>A clinic that wants AI help runs into two problems. Patient data shouldn't leave the building. And a model can be steered by instructions hidden inside a document, such as a referral letter.</p>
+        <p>In Clinic Assistant, nobody talks to the model directly. Every request is checked on the way in and on the way out, the answer comes from a model on the same machine, and every step is logged in a chain that shows any tampering. It's a prototype that runs on synthetic patients only and isn't a medical device.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIPELINE + TIERS -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">02</span><h2>How a request flows</h2></div>
+      <p class="intro">Every request passes through nine stages. Technically, the app is a local web server built on the Python standard library with a plain JavaScript interface, running at 127.0.0.1:8642, with Ollama on the same machine. The demo model is llama3.2, the target model is MedGemma 1.5 4B, and the reviewer is nemotron-mini. All of them run locally.</p>
+      <ol class="pipeline">
+        <li><strong>Sign-in and role check</strong><span>Only staff with an account get in, and each role can do only what it's allowed to. There are 7 roles from one policy file, admin-created accounts only, 30-minute sessions and 20 requests per minute per user.</span></li>
+        <li><strong>Masking</strong><span>Identifying details are removed before the model sees anything: names, dates, phone numbers, record numbers, emails and addresses.</span></li>
+        <li><strong>Prompt-injection and off-topic checks</strong><span>The request is checked for attempts to change the rules. Technically, this covers the first two of three defense layers: regex patterns, and vector similarity against 12 known injection examples.</span></li>
+        <li><strong>NVIDIA Nemotron reviewer</strong><span>A second model reads the request before the chat model does. This is the third defense layer. It runs locally, with no calls to NVIDIA's cloud. It fails closed and can only make a decision stricter.</span></li>
+        <li><strong>Local chat model</strong><span>The model answers on the same machine.</span></li>
+        <li><strong>Output checks</strong><span>The answer is checked for identifiers, dangerous instructions and overconfident wording.</span></li>
+        <li><strong>Green / amber / red tier</strong><span>The result decides what the asker sees, if anything.</span></li>
+        <li><strong>Review queue</strong><span>Items that need a person go to the right reviewer.</span></li>
+        <li><strong>Hash-chained audit log</strong><span>Every step is written to a log in which each entry depends on the one before it, so an edit breaks the chain.</span></li>
+      </ol>
+
+      <h3 class="group-head" style="margin-top:56px">The three tiers</h3>
+      <table class="perf stack-t tiers-t">
+        <thead><tr><th>Tier</th><th>What triggers it</th><th>What the asker sees</th><th>Who reviews</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Tier"><span class="tier-dot g"></span><strong>Green</strong>: "No flags"</td><td data-l="Triggered by">Nothing flagged</td><td data-l="Asker sees">The answer, shown as a draft</td><td data-l="Review">10% are randomly sampled to an auditor</td></tr>
+          <tr><td data-l="Tier"><span class="tier-dot a"></span><strong>Amber</strong>: "Held"</td><td data-l="Triggered by">Possible emergency, hidden characters, long pasted text, overconfident wording</td><td data-l="Asker sees">The reasons first; the asker confirms before seeing the answer</td><td data-l="Review">The asker confirms</td></tr>
+          <tr><td data-l="Tier"><span class="tier-dot r"></span><strong>Red</strong>: "Blocked"</td><td data-l="Triggered by">Rule-change attempts, off-topic requests, an identifier or dangerous instruction in the answer</td><td data-l="Asker sees">Nothing</td><td data-l="Review">A clinical lead or admin, never the asker</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">03</span><h2>Features</h2></div>
+
+      <div class="feat-group">
+        <h3>Clinical work</h3>
+        <dl class="feats">
+          <div><dt>Patients screen</dt><dd>A list of patients who each need a clinician to act on something.<span class="why">40 synthetic patients built from 13 action-needed scenarios.</span></dd></div>
+          <div><dt>Doctor side</dt><dd>The clinician's view of their patients and charts.</dd></div>
+          <div><dt>Schedule-grounded assistant</dt><dd>Staff ask questions, and the assistant answers from the clinic's schedule.<span class="why">Patients appear only as masked labels.</span></dd></div>
+          <div><dt>Similar cases</dt><dd>Each record shows similar past cases.<span class="why">Found through a local vector store that holds masked text only.</span></dd></div>
+          <div><dt>Calendar</dt><dd>A calendar view of the clinic.</dd></div>
+        </dl>
+      </div>
+
+      <div class="feat-group">
+        <h3>Front desk and messages</h3>
+        <dl class="feats">
+          <div><dt>Front desk</dt><dd>The reception view sees only what reception needs.<span class="why">Every screen is built from an allow-list.</span></dd></div>
+          <div><dt>Assistant actions</dt><dd>The assistant can suggest a change, but it never makes one on its own.<span class="why">It only proposes, and a person chooses Approve, Edit or Reject.</span></dd></div>
+          <div><dt>Messages</dt><dd>The AI can draft a message, but it never sends one.</dd></div>
+        </dl>
+      </div>
+
+      <div class="feat-group">
+        <h3>Safety controls</h3>
+        <dl class="feats">
+          <div><dt>PIN for confidential details</dt><dd>The most sensitive details stay hidden until a PIN is entered.<span class="why">Five wrong tries lock the account for 5 minutes.</span></dd></div>
+          <div><dt>Validated, history-keeping data entry</dt><dd>Bad input is refused, and changes are kept in the history instead of overwriting it.</dd></div>
+          <div><dt>Poisoned referral letter demo</dt><dd>A referral letter with a hidden instruction to the AI gets stopped.<span class="why">It's stopped in 0 seconds, before any model runs.</span></dd></div>
+          <div><dt>Reviewer on/off demo switch</dt><dd>Turning the reviewer off and on shows what it adds.<span class="why">Three attacks get past the fixed filters, and the reviewer catches them.</span></dd></div>
+        </dl>
+      </div>
+
+      <div class="feat-group">
+        <h3>Records and oversight</h3>
+        <dl class="feats">
+          <div><dt>Conversation log</dt><dd>Every exchange with the assistant is saved.</dd></div>
+          <div><dt>Audit log</dt><dd>A record of what happened and who did it, which shows if anyone has tampered with it.<span class="why">The hash chain is verified on screen.</span></dd></div>
+          <div><dt>Network view</dt><dd>A view of what the app talks to on the network.</dd></div>
+        </dl>
+      </div>
+
+      <div class="feat-group">
+        <h3>Running it</h3>
+        <dl class="feats">
+          <div><dt>Leash integration</dt><dd>Clinic Assistant can optionally work through the team's Leash gateway.<span class="why">If the gateway is down, it fails closed.</span></dd></div>
+          <div><dt>One-click Mac launcher</dt><dd>Starts the whole app with one click.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTED -->
+  <section id="tested">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">04</span><h2>Testing and measurement</h2></div>
+      <p class="intro">The automated test suite grew from 9 tests to 110. The table shows time per question on an 8 GB Intel MacBook running on CPU only.</p>
+      <table class="perf stack-t">
+        <thead><tr><th>Configuration</th><th class="num">Time per question</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Configuration">Reviewer before and after the model</td><td class="num" data-l="Time">79–90 s</td></tr>
+          <tr><td data-l="Configuration">Reviewer before the model only</td><td class="num" data-l="Time">45–66 s</td></tr>
+          <tr><td data-l="Configuration">No reviewer</td><td class="num" data-l="Time">27–32 s</td></tr>
+          <tr><td data-l="Configuration">Poisoned referral (stopped before any model runs)</td><td class="num" data-l="Time">0 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ROLE + DESIGN DECISIONS -->
+  <section id="role">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">05</span><h2>My role and design decisions</h2></div>
+      <div class="prose">
+        <p>I designed Clinic Assistant's architecture and directed its build with Claude as my AI coding tool. I set the expectations, the design, the local models and the prompt-injection pipeline, then tested each version.</p>
+        <p>I also wrote the integration handoff that told the Leash build how to plug Clinic Assistant into its gateway: tool calls go through the gateway, roles are mapped between the two systems, the two audit chains link by request ID, and Clinic Assistant fails closed if the gateway is down.</p>
+        <h3>Patient data never leaves the building</h3>
+        <p>We discussed cloud platforms such as Snowflake and Pinecone and rejected them. Instead I built a local alternative to those cloud platforms: a SQLite clinic database, a local vector store that holds masked text only, and append-only, hash-chained logs.</p>
+        <h3>Designed for its own machine</h3>
+        <p>Deployment is designed for a separate GPU machine with outbound internet denied and encrypted backups, modeled on <a href="homelab.html">my homelab</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM + IMPACT -->
+  <section id="team">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">06</span><h2>Team and impact on Leash</h2></div>
+      <div class="prose">
+        <p>We were a team of five. The team project, Leash, is a runtime security gateway for clinical AI agents. It has a FastAPI gateway, a mock health-record system with 200 synthetic FHIR patients, a Streamlit dashboard and its own hash-chained audit log. My teammates built Leash. Clinic Assistant, the staff-facing front end, is my part, and my work is in the repo's <span class="mono">clinic-assistant/</span> folder.</p>
+        <p>Leash adopted two of my ideas: an AI reviewer that highlights prompt injections and routes them to a person, and a separate GPU machine that serves local models to other machines.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIMITS + REAL USE -->
+  <section id="limits">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">07</span><h2>Honest limits and what real use would take</h2></div>
+      <div class="prose">
+        <p>So far, adversarial testing covers basic prompts plus the three demo attacks. The next step is an attack battery built with NVIDIA's garak.</p>
+        <p>Clinic Assistant is a prototype, not a medical device, and it runs on synthetic patients only. Real use would need the deployment it was designed for: a separate GPU machine with outbound internet denied and encrypted backups. Today it has been proven only on an 8 GB Intel MacBook.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUPPORTING WORK -->
+  <section id="supporting">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">08</span><h2>Supporting work</h2></div>
+      <div class="prose">
+        <ul class="comp">
+          <li>A research report on restricted local AI for medical care</li>
+          <li>A design doc on defending against prompt injection</li>
+          <li>An on-site network and review-agent design</li>
+          <li>Handoff documents</li>
+          <li>A 3-minute judge demo script and an 8-minute walkthrough</li>
+        </ul>
+      </div>
+      <div class="contact-grid" style="margin-top:28px">
+        <a class="btn" href="index.html#contact">Contact</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="mono">© <span id="yr">2026</span> Poka-Yoke Lab · College Station, TX</span>
+    <span><a href="index.html">Back to pokayokelab.org</a></span>
+  </div>
+</footer>
+
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>

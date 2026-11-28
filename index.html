@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poka-Yoke Lab</title>
+<meta name="description" content="Poka-Yoke Lab: mistake-proofing for AI agents. Industrial engineering methods applied to the security and reliability of agentic AI systems.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Poka-Yoke Lab home">
+      <!-- Keyed-connector mark: a plug that only fits one way -->
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="7" width="26" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <path d="M3 13 h7 v6 h-7" fill="var(--accent)"/>
+        <circle cx="20" cy="16" r="3.2" fill="currentColor"/>
+      </svg>
+      <span>Poka-Yoke Lab</span>
+    </a>
+    <nav>
+      <ul>
+        <li><a href="#mission">Mission</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#research">Research</a></li>
+        <li><a href="homelab.html">Homelab</a></li>
+        <li><a href="how-the-lab-runs.html">How the lab runs</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#teaching">Teaching</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap">
+      <div class="eyebrow mono">pokayokelab.org</div>
+      <h1>Mistake-proofing<br>for <em>AI agents</em>.</h1>
+      <p class="lede">Poka-Yoke Lab is my independent research practice. It applies industrial engineering to the security and reliability of agentic AI: the methods that keep factory lines from shipping defects, used on AI pipelines and the people who work alongside them.</p>
+      <div class="hero-meta">
+        <span class="chip">Agentic AI security</span>
+        <span class="chip">Reliability engineering</span>
+        <span class="chip">Human–AI systems</span>
+        <span class="chip">Local vs. API inference</span>
+      </div>
+      <a class="hero-feature" href="clinic-assistant.html">
+        <span class="mono hf-tag">Latest · Tidal Byte 2026 hackathon</span>
+        <span class="hf-title">Clinic Assistant: a gatekeeper between clinic staff and a local AI model</span>
+        <span class="hf-go">Read the case study →</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- MISSION -->
+  <section id="mission">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">01</span><h2>The goal of the lab</h2></div>
+      <p class="mission-quote">A poka-yoke is a design that makes a mistake impossible, or impossible to miss: the plug that only fits one way. This lab builds that kind of design into AI agents.</p>
+      <p class="intro">AI agents now read files, call tools and act on their own. Most teams find out they've failed only after the damage is done. The lab treats an agent pipeline the way an industrial engineer treats a production line: map it, measure it, find where it breaks, and design the error out.</p>
+
+      <div class="principles">
+        <div class="principle">
+          <div class="tag">PREVENT</div>
+          <h3>Design the failure out</h3>
+          <p>Guardrails, scoped permissions and isolated environments, so an agent physically can't take the wrong action.</p>
+          <p class="seen"><strong>In the work:</strong> Clinic Assistant keeps buttons off until inputs are valid and needs a second press for anything irreversible. The playground agent's VM can make outbound HTTPS connections and reach the local model server, while the router and the household network are blocked.</p>
+        </div>
+        <div class="principle">
+          <div class="tag">DETECT</div>
+          <h3>Make failure visible</h3>
+          <p>Adversarial testing and red-teaming, plus monitoring that catches an agent looping, drifting or being manipulated before it matters.</p>
+          <p class="seen"><strong>In the work:</strong> green, amber and red answer tiers work like an andon light; a second model reviews every request; every log is hash-chained so tampering shows.</p>
+        </div>
+        <div class="principle">
+          <div class="tag">MEASURE</div>
+          <h3>Trust the numbers</h3>
+          <p>Statistical evaluation instead of leaderboard scores: is a model reliable for <em>this</em> task, and how sure can we be?</p>
+          <p class="seen"><strong>In the work:</strong> Clinic Assistant's test suite went from 9 to 110 tests with timed runs per configuration. Planned: Agentic security eval v1 will rank garak failures by FMEA.</p>
+        </div>
+      </div>
+
+      <div class="methods">
+        <span class="chip">FMEA</span>
+        <span class="chip">Statistical process control</span>
+        <span class="chip">Queueing theory</span>
+        <span class="chip">Gage R&amp;R</span>
+        <span class="chip">Optimization</span>
+        <span class="chip">Penetration testing</span>
+        <span class="chip">OWASP Top 10 for Agentic Apps</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">02</span><h2>Projects</h2></div>
+      <p class="intro">Work in progress, shown openly. Write-ups and code are linked as they ship.</p>
+
+      <!-- FEATURED -->
+      <article class="card featured">
+        <div class="card-top"><span class="id">HACK-01 · Tidal Byte 2026 · Nemotron track</span><span class="status done">Nov 2026</span></div>
+        <div class="featured-grid" style="grid-template-columns:1fr">
+          <div>
+            <h3>Clinic Assistant</h3>
+            <p>A local gatekeeper between clinic staff and an AI model: every request is masked, checked by a second model (NVIDIA Nemotron), answered on the same machine, and logged in a tamper-evident chain. A hidden prompt injection in a referral letter is stopped before any model runs. My part of my team's Leash security gateway; 110 automated tests.</p>
+            <p class="credit">Clinic Assistant is my part of the team project Leash (Tidal Byte 2026, Nemotron track). I designed its architecture and directed its build with AI coding tools.</p>
+            <a class="btn primary" href="clinic-assistant.html">Read the case study →</a>
+          </div>
+        </div>
+      </article>
+
+      <h3 class="group-head">Lab builds</h3>
+      <div class="projects">
+        <article class="card">
+          <div class="card-top"><span class="id">PYL-03</span><span class="status done">Live</span></div>
+          <h3>Autonomous agent playground, run from Telegram</h3>
+          <p>A separate zone of the lab where a Claude Code agent works on its own, and I take only what I like into my side. It's built so the agent can build freely while I keep my security rules.</p>
+          <ul>
+            <li>Its own VM and network zone. Outbound it can make HTTPS connections and reach the local model server. The router and the household network are blocked</li>
+            <li>A Telegram bot I created with BotFather and connected through Claude Code. It's paired only with my account, and the bot token lives only on the agent's VM</li>
+            <li>Runs as a background service, so the bot answers with no terminal open. It pushes work to a separate repo, and I review the diff before anything moves over</li>
+            <li>First runs, sent from my phone: a status report on its own VM, then a list of the local models</li>
+            <li><strong>Where it stands:</strong> set to start on boot and run unattended over the break. Next is a gated job runner, so it can submit fine-tuning jobs to the GPU without shell access</li>
+          </ul>
+          <div class="stack"><span>Claude Code</span><span>Telegram</span><span>Proxmox</span><span>OpenWrt</span><span>VLANs</span><span>systemd</span></div>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><span class="id">PYL-05</span><span class="status wip">Built · on hold until after finals</span></div>
+          <h3>Hermes: a hardened local agent as a red-team target</h3>
+          <p>Nous Research's Hermes Agent runs on a locked-down Fedora VM. It uses a local Qwen 3.5 9B model on my GPU rig, so no paid API is involved. This is the system the lab will attack.</p>
+          <ul>
+            <li>Runs as a non-admin user with manual approval for every command. sudo is blocked, and browser and web tools are off</li>
+            <li>Hardened in five phases: key-only SSH, unused services removed, outbound traffic limited to HTTPS</li>
+            <li>A clean snapshot is the reset point for every red-team run</li>
+            <li>Setup mistakes are logged as findings. One example: a config edit that silently dropped the model server's listen address</li>
+          </ul>
+          <div class="stack"><span>Hermes Agent</span><span>Ollama</span><span>Fedora</span><span>Proxmox</span></div>
+        </article>
+      </div>
+
+      <div class="upnext">
+        <span class="status wip">Up next</span>
+        <p><strong>Agentic security eval v1.</strong> Scans of locally served models on my own hardware with NVIDIA's garak, with the failures ranked by FMEA. It starts when a slot on the <a href="how-the-lab-runs.html#board">lab's board</a> frees up.</p>
+      </div>
+      <div class="upnext">
+        <span class="status neutral">Roadmap</span>
+        <p><strong>Next: agent operations with Hermes.</strong> A local agent taking on lab work through a promotion gate, planned for after December finals. <a href="homelab.html#roadmap">See the roadmap →</a></p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- RESEARCH -->
+  <section id="research">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">03</span><h2>University research</h2></div>
+      <p class="intro">Since March 2026 I've been a Research Assistant in Dr. Tugce Aldemir's <a href="https://tugcealdemir.com/Lab.dc.html">Collaborative Human-AI Learning Ecologies (CoHALE) Lab</a>, part of Texas A&amp;M's Department of Teaching, Learning &amp; Culture. This is my official university research and is separate from Poka-Yoke Lab's independent work. The lab's research data is handled under an IRB protocol.</p>
+
+      <div class="research">
+        <article class="card">
+          <div class="card-top"><span class="id">RES-01</span><span class="status done">App complete</span></div>
+          <h3>Growing Conditions Explorer</h3>
+          <p>A crop database and dashboard that lets middle school STEM students see whether a plant's conditions are ideal, tolerable or out of range.</p>
+          <ul>
+            <li>Ideal and absolute ranges for 15 crops across 10 variables (UV, PM2.5, air temperature and humidity, soil moisture, soil N/P/K, water TDS and turbidity), grounded in published literature and databases</li>
+            <li>An interaction layer for each crop: a matrix plus a detailed table of how changing one variable affects the others</li>
+            <li>Three versions of the database: a detailed research copy, a simplified sheet for students, and a sorted dataset the app reads</li>
+            <li>A dashboard with a crop selector, sliders for the variables you can control, and a sources section for each crop. I also built the databases' launch page</li>
+          </ul>
+          <div class="stack"><span>Excel</span><span>Minitab</span><span>Web dashboard</span><span>Literature review</span></div>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><span class="id">RES-02</span><span class="status wip">In progress</span></div>
+          <h3>Student sensor kits and setup guide</h3>
+          <p>I'm connecting the database to the Arduino sensor kits students use in class, and redesigning how students set them up.</p>
+          <ul>
+            <li>Revising the students' Arduino sensor code to use the new ideal and absolute ranges</li>
+            <li>Calibrating the sensors</li>
+            <li>Designing a student setup UI/UX and writing a new student guide</li>
+            <li>A side-by-side test: one kit built from the old guide and one from the new guide, to find what gets lost in communication</li>
+          </ul>
+          <div class="stack"><span>Arduino</span><span>Sensor calibration</span><span>UI/UX</span><span>Human factors</span></div>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><span class="id">RES-03</span><span class="status done">Done</span></div>
+          <h3>Classroom recordings and AI-use analysis</h3>
+          <p>I organized the lab's archive of classroom video and audio so the research team could work with it.</p>
+          <ul>
+            <li>Converted the archive from AVI to MP4</li>
+            <li>Transcribed the audio with Whisper</li>
+            <li>Helped identify the moments where students use AI for learning</li>
+          </ul>
+          <div class="stack"><span>Whisper</span><span>Data management</span><span>IRB protocol</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">04</span><h2>About my work</h2></div>
+      <div class="about">
+        <div>
+          <p>I'm <strong>Salvador "Syraft" Jimenez</strong>, an Industrial Engineering student at Texas A&amp;M. I work on AI security and the reliability of agentic systems.</p>
+          <p>My angle is the toolkit industrial engineers already use to make physical systems dependable: statistical process control, queueing theory, FMEA, optimization. I apply it to AI pipelines, which are increasingly expected to act on their own and rarely engineered with that rigor.</p>
+          <p>The thread through everything here is the handoff between people and AI. Clinic Assistant puts a gatekeeper between clinic staff and a model. The playground lets an agent build while I decide what moves into my side. The classroom research looks at how students actually use AI to learn. I want those handoffs designed, not left to chance.</p>
+          <div class="edu">
+            <strong>Texas A&amp;M University</strong>
+            B.S. Industrial Engineering · Minor in Mathematics · Expected Dec 2027
+          </div>
+        </div>
+        <ol class="timeline">
+          <li>
+            <span class="when">Nov 2026</span>
+            <span class="role">Hackathon: Clinic Assistant for team Leash</span>
+            <span class="org">Tidal Byte 2026 · Nemotron track</span>
+          </li>
+          <li>
+            <span class="when">Jun 2026 – present</span>
+            <span class="role">Cybersecurity Intern, Penetration Testing</span>
+            <span class="org">Global Hawk</span>
+          </li>
+          <li>
+            <span class="when">Mar 2026 – present</span>
+            <span class="role">Research Assistant</span>
+            <span class="org">CoHALE Lab, Dept. of Teaching, Learning &amp; Culture, Texas A&amp;M</span>
+          </li>
+          <li>
+            <span class="when">Dec 2024 – Dec 2025</span>
+            <span class="role">President</span>
+            <span class="org">Sigma Alpha Mu, Texas A&amp;M</span>
+          </li>
+          <li>
+            <span class="when">May – Aug 2025</span>
+            <span class="role">BIM Engineer Intern</span>
+            <span class="org">KenMor Electric · Houston Methodist "Centennial" project</span>
+          </li>
+          <li>
+            <span class="when">2019 – 2024</span>
+            <span class="role">Residential Technician</span>
+            <span class="org">DirecTV</span>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEACHING -->
+  <section id="teaching">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">05</span><h2>Teaching and workshops</h2></div>
+      <p class="intro">I offer tutoring and small workshops, in person around College Station, Texas, or online. If you're a student, a student organization or a class that wants hands-on help, email me what you're working on and when you're free, and we'll set something up.</p>
+
+      <div class="projects">
+        <article class="card">
+          <div class="card-top"><span class="id">TEACH-01</span><span class="status ongoing">1:1 or small group</span></div>
+          <h3>Tutoring</h3>
+          <p>Help with coursework and the skills behind it, worked through on your own problems.</p>
+          <ul>
+            <li>Industrial engineering coursework</li>
+            <li>Python, from first scripts to data work</li>
+            <li>Data analysis and statistics</li>
+            <li>Math</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><span class="id">TEACH-02</span><span class="status ongoing">Clubs and classes</span></div>
+          <h3>Workshops on using AI safely</h3>
+          <p>Short, hands-on sessions for student organizations and classes, built from the work on this site.</p>
+          <ul>
+            <li>Running AI models on your own computer, so your data stays with you</li>
+            <li>Using AI tools for school and work without leaking what you paste in</li>
+            <li>How AI agents fail: a live look at prompt injection and the guardrails that stop it</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="contact-grid" style="margin-top:24px">
+        <a class="btn primary" href="mailto:hello@pokayokelab.org?subject=Tutoring%20or%20workshop">Email me to set something up</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">06</span><h2>Get in touch</h2></div>
+      <p class="intro">Interested in agentic AI security, evaluation or human–AI systems, or in tutoring or a workshop? Email is the fastest way to reach me.</p>
+      <div class="contact-grid">
+        <a class="btn primary" href="mailto:hello@pokayokelab.org">hello@pokayokelab.org</a>
+        <a class="btn" href="https://github.com/SyraftWRLD">GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/salvador-jimenez-524b78271/">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="mono">© <span id="yr">2026</span> Poka-Yoke Lab · College Station, TX</span>
+    <span>Built as a static site. No trackers.</span>
+  </div>
+</footer>
+
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>

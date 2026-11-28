@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Lab Runs · Poka-Yoke Lab</title>
+<meta name="description" content="Poka-Yoke Lab runs like a small production line: a hard limit on work in progress, pull-based flow and defects caught at the source, using kanban and just-in-time methods from industrial engineering.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Poka-Yoke Lab home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="7" width="26" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <path d="M3 13 h7 v6 h-7" fill="var(--accent)"/>
+        <circle cx="20" cy="16" r="3.2" fill="currentColor"/>
+      </svg>
+      <span>Poka-Yoke Lab</span>
+    </a>
+    <nav>
+      <ul>
+        <li><a href="#why">Why</a></li>
+        <li><a href="#rules">The rules</a></li>
+        <li><a href="#board">The board</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- INTRO -->
+  <div class="cs-hero">
+    <div class="wrap">
+      <a class="back" href="index.html">← Home</a>
+      <div class="eyebrow mono" style="margin-top:22px">Poka-Yoke Lab · Operations</div>
+      <h1 style="font-size:clamp(32px,5vw,52px)">How the lab runs</h1>
+      <p class="lede">Since November 2026 the lab runs like a small production line. Work in progress has a hard limit, new work is pulled only when capacity frees up, and defects are caught on the card before anything moves. The methods come straight from the kanban and just-in-time production I study in industrial engineering.</p>
+      <div class="facts">
+        <span class="chip">WIP limit: 3</span>
+        <span class="chip">Pull, not push</span>
+        <span class="chip">Defects caught at the source</span>
+        <span class="chip">Weekly review on cycle time</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHY -->
+  <section id="why">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">01</span><h2>Why the lab runs this way</h2></div>
+      <div class="prose">
+        <p>I kept starting new projects and postponing old ones. A factory would call that overproduction: half-finished work piles up as inventory, it ties up capacity, and nothing ships. A research practice has the same failure mode, only the inventory is drafts and half-built experiments.</p>
+        <p>So I treat the lab as a production system. In November I cut the board from about ten candidate projects to four, keeping only work that moves my AI-security research forward. Everything else was parked or archived, with the reason written down.</p>
+        <p>Little's Law ties the rules below together: average cycle time equals work in progress divided by throughput. Capping work in progress is the one lever that shortens cycle time without adding hours, which matters when the lab only gets the time left over after coursework, research and an internship.</p>
+      </div>
+      <p class="cta">Want to see how this works week to week? Email <a href="mailto:hello@pokayokelab.org?subject=How%20the%20lab%20runs">hello@pokayokelab.org</a> for a walkthrough.</p>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section id="rules">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">02</span><h2>The rules, and the industrial engineering behind each</h2></div>
+      <p class="intro">Every rule exists to make a mistake impossible or impossible to miss, which is what poka-yoke means. The board can't physically stop me from breaking a rule, so each one is built to show the violation the moment it happens.</p>
+      <dl class="feats">
+        <div><dt>A hard limit on work in progress</dt><dd>At most 3 projects in progress, exactly 1 actively worked on, and at most 4 across Ready and In progress. Blocked projects still count, because blocked work is still inventory.<span class="why">Kanban WIP limit, with the Ready queue capped the way a supermarket buffer is sized.</span></dd></div>
+        <div><dt>Pull, not push</dt><dd>A project moves from Ready into progress only when an active project is finished.<span class="why">The pull signal of just-in-time: downstream capacity, not enthusiasm, starts work.</span></dd></div>
+        <div><dt>Ready means ready</dt><dd>Every active project has a next action under 2 hours, a "done when" that another person could check (a live URL, a published file, a sign-off), and a link to my career focus.<span class="why">Clear entry criteria, so nothing starts vague and nothing finishes by opinion.</span></dd></div>
+        <div><dt>Defects show on the card</dt><dd>A missing field or date flags the card, and nothing new is pulled until every flag is cleared.<span class="why">Poka-yoke as detection at the source, and zero defects before a pull.</span></dd></div>
+        <div><dt>Blocked work stays visible</dt><dd>A project waiting on someone else is marked blocked, stays on the board and still counts against the limit.<span class="why">Andon: stopping the line is fine, hiding the stop is not.</span></dd></div>
+        <div><dt>A resume note before every switch</dt><dd>Before switching projects I write down where I stopped and what comes next.<span class="why">SMED: prepare the changeover before stopping, so restarting is fast.</span></dd></div>
+        <div><dt>Flow is measured</dt><dd>Cycle time and weekly throughput are tracked, and the weekly review runs on them.<span class="why">Little's Law: cycle time = WIP ÷ throughput.</span></dd></div>
+        <div><dt>Ideas wait in a parking lot</dt><dd>New ideas go to a parking lot, not the board. At most one is promoted per week, at a 10-minute Sunday review, and only if it ties to my career focus.<span class="why">A stage-gate review instead of starting whatever is newest.</span></dd></div>
+        <div><dt>Committed work comes first</dt><dd>Coursework, university research and internship work sit off the board and get capacity first. The lab gets the slack.<span class="why">Load the fixed demand first, then plan against the capacity that's left.</span></dd></div>
+        <div><dt>Archive, never delete</dt><dd>Cut projects are archived with a reason.<span class="why">The record of what was cut, and why, is evidence the limit is real.</span></dd></div>
+      </dl>
+      <p class="cta">Running a lab or team that could use the same system? Email <a href="mailto:hello@pokayokelab.org?subject=Lab%20operations">hello@pokayokelab.org</a> to compare notes or collaborate.</p>
+    </div>
+  </section>
+
+  <!-- BOARD -->
+  <section id="board">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num">03</span><h2>The board right now</h2></div>
+      <p class="intro">A public snapshot of the lab's kanban board as of November 2026. Details stay private; the shape of the work is the point.</p>
+
+      <div class="meter mono" aria-label="Work-in-progress meter">
+        <span><strong>In progress</strong> 3 / 3</span>
+        <span><strong>Actively worked</strong> 1 / 1</span>
+        <span><strong>Ready + in progress</strong> 4 / 4</span>
+      </div>
+
+      <div class="board">
+        <div class="col">
+          <h3 class="col-head"><span>Now</span><span class="mono">In progress · 3</span></h3>
+          <article class="kcard focus">
+            <span class="status ongoing">Current focus</span>
+            <h4>Poka-Yoke Lab website launch</h4>
+            <p>This site: the place every other writeup publishes to.</p>
+          </article>
+          <article class="kcard">
+            <span class="status wip">In progress</span>
+            <h4>Clinic Assistant security writeup</h4>
+            <p>The security writeup of my hackathon project, a local-model clinic assistant with prompt-injection defenses, mapped to the OWASP Top 10 for Agentic Applications.</p>
+          </article>
+          <article class="kcard">
+            <span class="status blocked">Blocked · waiting on approval to publish</span>
+            <h4>Private writeup</h4>
+            <p>Details stay private until the work is finished and cleared for release. It still counts against the limit while it waits.</p>
+          </article>
+        </div>
+
+        <div class="col">
+          <h3 class="col-head"><span>Next</span><span class="mono">Ready · 1</span></h3>
+          <article class="kcard">
+            <span class="status neutral">Pulled when a slot frees</span>
+            <h4>Agentic security eval v1</h4>
+            <p>Scans of locally served models on my own hardware with NVIDIA's garak, with the failures ranked by FMEA.</p>
+          </article>
+        </div>
+
+        <div class="col">
+          <h3 class="col-head"><span>Parked</span><span class="mono">Parking lot</span></h3>
+          <article class="kcard muted">
+            <h4>Eval v2</h4>
+            <p>A cross-model comparison, plus a measurement-system study (Gage R&amp;R) of the eval itself.</p>
+          </article>
+          <article class="kcard muted">
+            <h4>An education platform</h4>
+          </article>
+          <article class="kcard muted">
+            <h4>An HTML5 game</h4>
+          </article>
+          <p class="col-note">Promoted one at a time, at the Sunday review, only if they tie to the focus.</p>
+        </div>
+
+        <div class="col">
+          <h3 class="col-head"><span>Archived</span><span class="mono">Cut on purpose</span></h3>
+          <article class="kcard muted">
+            <h4>A fintech dashboard</h4>
+          </article>
+          <article class="kcard muted">
+            <h4>A game-show prediction model</h4>
+          </article>
+          <p class="col-note">Cut because they didn't serve the focus. Keeping them visible is the proof that the limit is real.</p>
+        </div>
+      </div>
+
+      <p class="cta">Want the details behind any card, or a walkthrough of the board? Email <a href="mailto:hello@pokayokelab.org?subject=Lab%20board">hello@pokayokelab.org</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="mono">© <span id="yr">2026</span> Poka-Yoke Lab · College Station, TX</span>
+    <span><a href="index.html">Back to pokayokelab.org</a></span>
+  </div>
+</footer>
+
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
